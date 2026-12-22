@@ -22,13 +22,10 @@ Example .env file:
 ```
 # npm run build:paseo → testing in paseo.li
 VITE_NETWORK=paseo
-# Our dotNS product id: dot.li derives the product account from it. Must match the name we're served under.
 VITE_PRODUCT_ID=XXX.paseo
 # Share links: <base>#<cid>. Check this against how paseo.li addresses an app.
 VITE_SHARE_BASE_URL=https://XXXX.paseo.li/
-# Only used if dot.li doesn't report its Asset Hub (chain discovery). Paseo Asset Hub genesis.
-VITE_ASSET_HUB_GENESIS=
-# Only used if dot.li doesn't report its People chain. Paseo (next) People chain genesis.
+VITE_ASSET_HUB_GENESIS=XXXX
 VITE_PEOPLE_GENESIS=XXXX
 VITE_FETCH_TIMEOUT_MS=60000
 # Diagnostics panel on /publish (also available with ?debug).
