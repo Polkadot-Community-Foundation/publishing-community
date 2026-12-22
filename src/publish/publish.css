@@ -1,0 +1,609 @@
+/* Publish utility. Builds on the reader's style.css (colours, fonts, .reader, .prose, bars). */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The publish view fills the window, so the bottom bar sits at the bottom even under a short article. */
+.publish-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.publish-layout > .reader,
+.publish-layout > .pub {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+/* ---------- Empty state: drop zone ---------- */
+
+.pub {
+  max-width: calc(var(--column) + 48px);
+  margin: 0 auto;
+  padding: 40px 24px 96px;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--fg);
+}
+@media (min-width: 728px) {
+  .pub {
+    padding-top: 64px;
+  }
+}
+.pub-head h1 {
+  margin: 0;
+  font: 700 32px/38px 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  letter-spacing: -0.016em;
+}
+@media (min-width: 728px) {
+  .pub-head h1 {
+    font-size: 42px;
+    line-height: 52px;
+    letter-spacing: -0.011em;
+  }
+}
+.pub-brand {
+  margin: 0 0 12px;
+  color: var(--verified);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+}
+.pub-lede {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 26px;
+  max-width: 34em;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 32px;
+  padding: 56px 24px;
+  border: 2px dashed #d6d6d6;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.dropzone:hover,
+.dropzone:focus-within {
+  border-color: #a8a8a8;
+}
+.dropzone:focus-within {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.dropzone.is-over {
+  border-color: var(--verified);
+  background: var(--verified-soft);
+}
+.dropzone-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+.dropzone-sub {
+  color: var(--muted);
+}
+.link-like {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.dropzone-hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Full-page preview ---------- */
+
+/* Notes about the draft sit above the article, outside it. */
+.draft-notes {
+  margin-bottom: 32px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fbf6e6;
+  font-family: var(--sans);
+}
+.notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes li {
+  position: relative;
+  padding-left: 22px;
+  color: #6b5a1e;
+  font-size: 14px;
+  line-height: 20px;
+}
+.notes li + li {
+  margin-top: 6px;
+}
+.notes li::before {
+  content: '!';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f0dfa4;
+  color: #6b5a1e;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Where the author bar will go, before signing */
+.draft-face {
+  background: #fff;
+  border: 1.5px dashed #c4c4c4;
+  color: #a8a8a8;
+  font-size: 14px;
+}
+.draft-name {
+  color: var(--muted);
+  font-weight: 500;
+}
+.draft-hint {
+  color: #a8a8a8;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ---------- Bottom bar (sticks to the bottom of the screen) ---------- */
+
+.publish-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.05);
+  font-family: var(--sans);
+  -webkit-backdrop-filter: saturate(1.4) blur(8px);
+  backdrop-filter: saturate(1.4) blur(8px);
+}
+.publish-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  /* Same column as the article above, so the bar's edges line up with the text. */
+  max-width: calc(var(--column) + 48px);
+  margin: 0 auto;
+  padding: 14px 24px calc(14px + env(safe-area-inset-bottom));
+}
+.bar-info {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.bar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.bar-sep {
+  color: var(--muted);
+}
+.bar-sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.bar-sub code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.ok-text {
+  color: var(--verified);
+}
+
+.resolve-warnings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.resolve-text {
+  position: relative;
+  padding-left: 22px;
+  color: #6b5a1e;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.resolve-text::before {
+  content: '!';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f0dfa4;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* After publishing: the article's link and a Copy button */
+.share-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 480px;
+  min-width: 0;
+}
+.share-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--pre-bg);
+  color: var(--fg);
+  font: 13px/20px var(--mono);
+  text-overflow: ellipsis;
+}
+.share-url:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 2px;
+}
+/* Published: the message on one line, the link on a full-width line under it. */
+.is-published .share-link {
+  flex: 1 1 100%;
+}
+.publish-bar .problem {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* "Publish as" menu: opens upward from the Publish button */
+.publish-menu-wrap {
+  position: relative;
+}
+.publish-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.publish-caret {
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+.publish-trigger[aria-expanded='true'] .publish-caret {
+  transform: rotate(180deg);
+}
+.publish-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 25;
+  width: 320px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  animation: publish-menu-in 0.14s ease-out;
+}
+@keyframes publish-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.publish-menu-title {
+  padding: 8px 10px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.publish-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.publish-option:hover,
+.publish-option:focus {
+  background: #f2f2f2;
+  outline: none;
+}
+.publish-option:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+.publish-option:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.publish-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.publish-option-name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.publish-option-name.is-key {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.publish-option-sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+@media (max-width: 600px) {
+  /* Full-width button; the menu spans the bar */
+  .publish-bar-inner {
+    position: relative;
+  }
+  .publish-menu-wrap {
+    position: static;
+    flex: 1 1 100%;
+  }
+  .publish-trigger {
+    justify-content: center;
+    width: 100%;
+  }
+  .publish-menu {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .publish-menu {
+    animation: none;
+  }
+  .publish-caret {
+    transition: none;
+  }
+}
+
+/* ---------- Drop-to-replace overlay ---------- */
+
+.drop-overlay {
+  position: fixed;
+  inset: 12px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--verified);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--verified);
+  font: 600 18px/24px var(--sans);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.drop-overlay.is-visible {
+  opacity: 1;
+}
+
+/* ---------- Buttons ---------- */
+
+.primary {
+  padding: 9px 20px;
+  border-radius: 999px;
+  font: 500 15px/20px var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.primary {
+  border: 1px solid var(--verified);
+  background: var(--verified);
+  color: #fff;
+}
+.primary:hover {
+  background: #156d12;
+}
+.primary:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 2px;
+}
+.primary:disabled {
+  border-color: #e3e3e3;
+  background: #f2f2f2;
+  color: #9a9a9a;
+  cursor: default;
+}
+
+.text-action {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 500 14px/20px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.text-action:hover {
+  color: var(--verified);
+}
+label.text-action:focus-within {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.text-action.is-inactive {
+  color: #a8a8a8;
+  pointer-events: none;
+}
+
+.result-check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--verified);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.problem {
+  margin: 12px 0 0;
+  color: var(--err);
+  font-size: 14px;
+}
+
+/* ---------- Publish flow messages ---------- */
+
+.publish-bar .flow-notice {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.publish-bar .problem .text-action {
+  margin-left: 4px;
+}
+.bar-sub.local-mode {
+  color: #8a6d1e;
+}
+
+/* ---------- Diagnostics (VITE_DEBUG=1 or ?debug) ---------- */
+
+.diagnostics {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 40;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 140px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  font: 12px/18px var(--sans);
+}
+.diagnostics:not([open]) {
+  width: auto;
+}
+.diagnostics summary {
+  padding: 6px 12px;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.diag-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 4px 12px 8px;
+}
+.diag-facts dt {
+  color: var(--muted);
+}
+.diag-facts dd {
+  margin: 0;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.diag-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 6px;
+}
+.diag-count {
+  color: var(--muted);
+}
+.diag-log {
+  max-height: 340px;
+  overflow: auto;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--pre-bg);
+  font: 11px/16px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Image placeholders in the preview ---------- */
+
+.img-slot.is-droppable,
+.img-slot.is-invalid {
+  padding: 32px 20px;
+  border: 2px dashed #d6d6d6;
+  background: transparent;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.img-slot.is-droppable .img-alt,
+.img-slot.is-invalid .img-alt {
+  color: var(--fg);
+  font-weight: 500;
+}
+.img-slot.is-invalid .img-note {
+  color: var(--err);
+}
+.img-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.img-choose {
+  font-size: inherit;
+}
+/* While images are dragged over the page, every placeholder invites them; the one under the pointer lights up. */
+.dragging-images .img-slot.is-droppable,
+.dragging-images .img-slot.is-invalid {
+  border-color: #a8a8a8;
+}
+.img-slot.is-over {
+  border-color: var(--verified) !important;
+  background: var(--verified-soft);
+}

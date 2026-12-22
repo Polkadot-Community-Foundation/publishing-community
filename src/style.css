@@ -1,0 +1,1090 @@
+/* Medium-style reading layout. Always white; no dark theme. */
+/* Article body font, bundled so every system renders the same text (SIL OFL, @fontsource/source-serif-4). */
+@import '@fontsource/source-serif-4/400.css';
+@import '@fontsource/source-serif-4/400-italic.css';
+@import '@fontsource/source-serif-4/700.css';
+@import '@fontsource/source-serif-4/700-italic.css';
+/* Title and interface font, bundled for the same reason (SIL OFL, @fontsource/inter). */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+:root {
+  --bg: #ffffff;
+  --fg: #242424;
+  --muted: #6b6b6b;
+  --rule: #f2f2f2;
+  --border: #e6e6e6;
+  --code-bg: #f2f2f2;
+  --pre-bg: #f9f9f9;
+  --ok: #1a8917;
+  --err: #c94a4a;
+  --column: 740px;
+  --serif: 'Source Serif 4', Charter, 'Bitstream Charter', Georgia, Cambria, 'Times New Roman', serif;
+  --sans: 'Inter', 'Helvetica Neue', Helvetica, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: Menlo, Monaco, 'SF Mono', Consolas, 'Courier New', monospace;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  text-decoration-thickness: 1px;
+}
+
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 14px;
+}
+
+/* ---------- Column ---------- */
+
+.reader,
+.notice {
+  max-width: calc(var(--column) + 48px);
+  margin: 0 auto;
+  padding: 32px 24px 96px;
+}
+
+@media (min-width: 728px) {
+  .reader {
+    padding-top: 56px;
+  }
+}
+
+/* ---------- Article ---------- */
+
+.prose {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: -0.003em;
+  color: var(--fg);
+}
+
+@media (min-width: 728px) {
+  .prose {
+    font-size: 20px;
+    line-height: 32px;
+  }
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  margin: 1.56em 0 0;
+}
+@media (min-width: 728px) {
+  .prose p {
+    margin-top: 2em;
+  }
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--fg);
+  scroll-margin-top: 24px;
+}
+.prose :is(h1, h2, h3, h4):focus {
+  outline: none;
+}
+
+.prose h1 {
+  font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.016em;
+  margin: 0;
+}
+.prose h2 {
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: 0;
+  margin: 1.72em 0 0;
+}
+.prose h3 {
+  font-size: 18px;
+  line-height: 24px;
+  margin: 1.5em 0 0;
+}
+.prose :is(h4, h5, h6) {
+  font-size: 16px;
+  line-height: 22px;
+  margin: 1.5em 0 0;
+}
+
+@media (min-width: 728px) {
+  .prose h1 {
+    font-size: 42px;
+    line-height: 52px;
+    letter-spacing: -0.011em;
+  }
+  .prose h2 {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.016em;
+    margin-top: 1.95em;
+  }
+  .prose h3 {
+    font-size: 20px;
+    line-height: 24px;
+    margin-top: 1.72em;
+  }
+}
+
+/* Section links appear only on hover, and never on touch screens. */
+.heading-anchor {
+  margin-left: 0.3em;
+  color: #b3b3b3;
+  text-decoration: none;
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.prose :is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .heading-anchor {
+    display: none;
+  }
+}
+
+/* Lists */
+.prose ul,
+.prose ol {
+  margin: 1.56em 0 0;
+  padding-left: 30px;
+}
+@media (min-width: 728px) {
+  .prose ul,
+  .prose ol {
+    margin-top: 2em;
+  }
+}
+.prose li {
+  margin-top: 0.35em;
+  padding-left: 4px;
+}
+.prose li:first-child {
+  margin-top: 0;
+}
+.prose li > p {
+  margin-top: 0;
+}
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.35em;
+}
+
+.prose ul.task-list {
+  list-style: none;
+  padding-left: 4px;
+}
+.task-checkbox {
+  margin: 0 0.5em 0 0;
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  vertical-align: -0.05em;
+  accent-color: var(--fg);
+}
+
+/* Quotes: italic, no rule, aligned with the text column */
+.prose blockquote {
+  margin: 1.56em 0 0;
+  padding: 0;
+  font-style: italic;
+}
+.prose blockquote > :first-child {
+  margin-top: 0;
+}
+.prose blockquote code,
+.prose blockquote strong {
+  font-style: normal;
+}
+
+/* Section break: centered dots */
+.prose hr {
+  border: 0;
+  height: auto;
+  margin: 2.6em 0 0;
+  text-align: center;
+  overflow: visible;
+}
+.prose hr::before {
+  content: '...';
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 28px;
+  letter-spacing: 0.6em;
+  color: var(--fg);
+  position: relative;
+  top: -0.3em;
+  margin-left: 0.6em;
+}
+
+/* Code */
+.prose code {
+  font-family: var(--mono);
+}
+.prose :not(pre) > code {
+  font-size: 0.78em;
+  background: var(--code-bg);
+  padding: 3px 4px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  margin: 1.56em 0 0;
+  background: var(--pre-bg);
+  border-radius: 4px;
+  padding: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.022em;
+}
+@media (min-width: 728px) {
+  .prose pre {
+    margin-top: 2em;
+    padding: 32px;
+    font-size: 16px;
+  }
+}
+.prose pre code {
+  white-space: pre;
+}
+
+/* Tables (not a Medium feature; kept quiet and scrollable) */
+.scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.table-wrap {
+  margin: 1.56em 0 0;
+}
+@media (min-width: 728px) {
+  .table-wrap {
+    margin-top: 2em;
+  }
+}
+.table-wrap:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.prose table {
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  min-width: 100%;
+}
+.prose th,
+.prose td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.prose th {
+  font-weight: 600;
+  border-bottom-color: var(--fg);
+}
+.prose td {
+  min-width: 9em;
+}
+.prose :is(td, th):first-child {
+  min-width: 0;
+  white-space: nowrap;
+  padding-left: 0;
+}
+.prose table :not(pre) > code {
+  font-size: 0.85em;
+}
+
+.prose del {
+  color: var(--muted);
+}
+
+/* Images: a slot the page fills (see src/imageSlots.ts). Until then, or if it can't, the
+   slot shows the image's description in a quiet box. */
+.img-slot {
+  display: block;
+  margin-top: 1.56em;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+p > .img-slot:only-child {
+  margin-top: 0;
+}
+.img-slot:not(.is-loaded) {
+  padding: 28px 20px;
+  border-radius: 4px;
+  background: var(--pre-bg);
+  color: var(--muted);
+}
+.img-slot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  animation: img-in 0.35s ease-out;
+}
+@keyframes img-in {
+  from {
+    opacity: 0;
+  }
+}
+.img-slot.is-loaded .img-alt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.img-alt {
+  display: block;
+}
+.img-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.img-slot.is-unavailable .img-alt::before {
+  content: 'Image not loaded · ';
+  font-weight: 600;
+}
+/* Loading: a soft light passes over the box. */
+.img-slot.is-loading,
+.img-slot.is-preparing {
+  min-height: 160px;
+  display: grid;
+  place-content: center;
+  background: linear-gradient(100deg, var(--pre-bg) 30%, #fbfbfb 50%, var(--pre-bg) 70%) 0 0 / 300% 100%;
+  animation: img-wait 1.6s linear infinite;
+}
+@keyframes img-wait {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.img-slot.is-failed .img-alt::before {
+  content: 'Image · ';
+  font-weight: 600;
+}
+.img-retry {
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .img-slot.is-loading,
+  .img-slot.is-preparing,
+  .img-slot img {
+    animation: none;
+  }
+}
+
+.link-blocked {
+  text-decoration: underline dotted var(--muted);
+  cursor: help;
+}
+
+/* ---------- Byline / author block ---------- */
+
+:root {
+  --verified: #1a8917;
+  --verified-soft: rgba(26, 137, 23, 0.08);
+  --verified-softer: rgba(26, 137, 23, 0.14);
+}
+
+.byline-block {
+  position: relative;
+  margin-top: 24px;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+/* Even header rhythm: title, 24px, bar, 32px, text. */
+.prose .byline-block + * {
+  margin-top: 32px;
+}
+
+.author-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.author-name.is-key {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.byline-dot,
+.byline-meta {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.byline-dot {
+  margin: 0 -2px;
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.avatar-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.avatar::after {
+  /* one-time ring pulse when verification lands */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.is-verified .avatar::after {
+  animation: verified-ring 1.1s ease-out 0.35s 1 both;
+}
+@keyframes verified-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(26, 137, 23, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(26, 137, 23, 0);
+  }
+}
+.avatar-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--verified);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--bg);
+  transform: scale(0.6);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
+}
+.is-verified .avatar-badge {
+  transform: scale(1);
+  opacity: 1;
+}
+.byline-block.is-open .avatar-badge {
+  transform: scale(1.12);
+}
+.avatar-badge svg {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+/* Check strokes draw themselves once verified */
+.avatar-badge path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.is-verified .avatar-badge path {
+  transition: stroke-dashoffset 0.45s ease-out 0.2s;
+  stroke-dashoffset: 0;
+}
+
+/* Author + actions bar (Medium's action-bar position) */
+.verify-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 0;
+  color: var(--muted);
+}
+
+.bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.bar-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.bar-button:hover,
+.bar-button:focus-visible,
+.card-right.is-open .bar-button[aria-controls] {
+  color: var(--fg);
+}
+.bar-button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 0;
+}
+.bar-button.is-done,
+.bar-button.bar-verify {
+  color: var(--verified);
+}
+.bar-button.bar-verify:hover,
+.bar-button.bar-verify:focus-visible,
+.card-right.is-open .bar-button.bar-verify {
+  color: #136610;
+}
+.bar-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* Tooltips for the icon buttons (fine pointers only; touch gets aria-labels) */
+@media (hover: hover) and (pointer: fine) {
+  .bar-button::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--fg);
+    color: #fff;
+    font: 500 12px/16px var(--sans);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s 0.1s;
+    z-index: 11;
+  }
+  .bar-actions > :last-child::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .bar-button:hover::after,
+  .bar-button.is-done::after {
+    opacity: 1;
+  }
+  /* The details card replaces the tooltip once open */
+  .is-open .bar-button[aria-controls]::after {
+    opacity: 0;
+  }
+}
+
+/* 3. Details card */
+.verify-card {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(380px, calc(100vw - 48px));
+  padding: 18px 20px 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+  color: var(--fg);
+}
+.verify-card:not([hidden]) {
+  animation: card-in 0.16s ease-out;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.card-right .verify-card {
+  left: auto;
+  right: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--verified);
+  font-size: 15px;
+}
+.card-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--verified);
+  color: #fff;
+}
+.card-check svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.prose .verify-card p {
+  margin: 0;
+}
+.prose .verify-card code {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 12.5px;
+  overflow-wrap: normal;
+}
+.prose .verify-card .card-lede {
+  margin: 10px 0 14px;
+  color: #3d3d3d;
+}
+.card-lede b {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.card-details {
+  margin: 0;
+}
+.card-row {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+}
+.card-row dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.card-row dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.card-row code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-action {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 500 13px/18px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.card-action:hover {
+  color: var(--verified);
+}
+.prose .verify-card .card-note {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar::after,
+  .verify-card:not([hidden]) {
+    animation: none !important;
+  }
+  .avatar-badge,
+  .avatar-badge path {
+    transition: none !important;
+  }
+}
+
+/* ---------- Notices / errors ---------- */
+
+.notice {
+  font-size: 16px;
+  line-height: 24px;
+}
+.notice h1 {
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.016em;
+  margin: 0 0 8px;
+}
+.notice.error {
+  padding-top: 56px;
+}
+.notice.error h1 {
+  color: var(--err);
+}
+.error-detail {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  background: var(--pre-bg);
+  padding: 12px 14px;
+  border-radius: 4px;
+  word-break: break-word;
+}
+
+/* Medium keeps the first block after a heading close to it. Placed last to win. */
+.prose :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 0.86em;
+}
+
+/* ---------- "Publish your own article", under the article ---------- */
+
+/* End of an article: a thin rule, the app's name on the left, "Write your own →" on the right. */
+.article-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font: 14px/20px var(--sans);
+}
+.article-footer a {
+  text-decoration: none;
+  border-radius: 4px;
+}
+.article-footer a:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 3px;
+}
+.footer-name {
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: color 0.15s;
+}
+.footer-name:hover {
+  color: var(--fg);
+}
+.footer-write {
+  color: var(--fg);
+  font-weight: 500;
+}
+.footer-arrow {
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.footer-write:hover .footer-arrow {
+  transform: translateX(3px);
+}
+.footer-write:hover {
+  color: var(--verified);
+}
+
+/* ---------- Verifying an article ---------- */
+
+.vload {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  font-family: var(--sans);
+  opacity: 0;
+  animation: vload-appear 360ms ease-out 180ms forwards;
+}
+@keyframes vload-appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The id, decoding from scrambled base32 into the real thing. */
+.vload-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  font-family: var(--mono);
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+  font-variant-ligatures: none;
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+.vload-id-text {
+  font-variant-numeric: tabular-nums;
+}
+.vload-check {
+  width: 22px;
+  height: 22px;
+  margin-right: -32px; /* keep the id centred; the check hangs off its right */
+  overflow: visible;
+}
+.vload-check path {
+  fill: none;
+  stroke: var(--verified);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.vload-step {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: -0.006em;
+  color: var(--muted);
+  transition: color 300ms ease;
+}
+.vload-step-in {
+  animation: vload-step-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes vload-step-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Three parts: fetch, signature, author. The running part creeps forward; a finished one fills. */
+.vload-bar {
+  display: flex;
+  gap: 6px;
+  width: 168px;
+}
+.vload-part {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.vload-part::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 300ms ease;
+}
+.vload-part.active::after {
+  animation: vload-creep 6s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+.vload-part.done::after {
+  animation: none;
+  transform: scaleX(1);
+}
+@keyframes vload-creep {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.8); }
+}
+
+/* Verified: everything turns green and the check draws in. */
+.vload.verified .vload-id,
+.vload.verified .vload-step {
+  color: var(--verified);
+}
+.vload.verified .vload-part::after {
+  background: var(--verified);
+}
+.vload.verified .vload-check path {
+  animation: vload-draw 320ms ease-out 60ms forwards;
+}
+@keyframes vload-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 480px) {
+  .vload-id {
+    font-size: 17px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vload,
+  .vload-step-in,
+  .vload-part.active::after {
+    animation: none !important;
+  }
+  .vload {
+    opacity: 1;
+  }
+  .vload-part.active::after {
+    transform: scaleX(0.5);
+  }
+}
+
+/* ---------- How long the article is kept (reader byline) ---------- */
+
+.keep {
+  position: relative;
+  display: inline-grid;
+}
+.keep-button.level-ok {
+  color: var(--verified);
+}
+.keep-button.level-soon {
+  color: #d97706;
+}
+.keep-button.level-urgent {
+  color: var(--err);
+}
+.keep-button.level-unknown {
+  color: var(--muted);
+  opacity: 0.55;
+}
+.keep-button:hover,
+.keep-button:focus-visible,
+.keep.is-open .keep-button {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .keep.is-open .bar-button::after {
+    opacity: 0;
+  }
+}
+.keep-card {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(300px, calc(100vw - 48px));
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+  color: var(--fg);
+  font: 400 14px/20px var(--sans);
+  text-align: left;
+}
+.keep-card:not([hidden]) {
+  animation: card-in 0.16s ease-out;
+}
+.keep-title {
+  display: block;
+  font-weight: 600;
+}
+.prose .keep-card p {
+  margin: 4px 0 0;
+}
+.keep-body {
+  color: var(--muted);
+}
+.keep-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--fg);
+  color: #fff !important;
+  font-weight: 500;
+  text-decoration: none !important;
+}
+.keep-link:hover {
+  background: #000;
+}
+.keep-arrow {
+  transition: transform 0.15s;
+}
+.keep-link:hover .keep-arrow {
+  transform: translateX(2px);
+}
+.prose .keep-card .keep-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}

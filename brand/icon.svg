@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Web3 Publishing: a page with a verified check. Full-bleed square; hosts round the corners. -->
+  <rect width="512" height="512" fill="#1a8917"/>
+  <g transform="translate(136 100)">
+    <!-- page with a folded corner -->
+    <path d="M24 0 H178 L240 62 V288 a24 24 0 0 1 -24 24 H24 a24 24 0 0 1 -24 -24 V24 a24 24 0 0 1 24 -24 Z" fill="#ffffff"/>
+    <path d="M178 0 V46 a16 16 0 0 0 16 16 H240 Z" fill="#cfe6cd"/>
+    <!-- text lines -->
+    <rect x="40" y="70" width="104" height="16" rx="8" fill="#d9d9d9"/>
+    <rect x="40" y="106" width="160" height="16" rx="8" fill="#d9d9d9"/>
+    <rect x="40" y="142" width="132" height="16" rx="8" fill="#d9d9d9"/>
+  </g>
+  <!-- the check -->
+  <circle cx="336" cy="354" r="76" fill="#1a8917" stroke="#ffffff" stroke-width="16"/>
+  <path d="M300 356 L326 382 L374 330" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

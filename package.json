@@ -1,0 +1,35 @@
+{
+  "name": "publish-reader",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "dev:paseo": "vite --mode paseo",
+    "build": "tsc --noEmit && vite build",
+    "build:paseo": "tsc --noEmit && vite build --mode paseo --outDir dist/paseo",
+    "build:polkadot": "tsc --noEmit && vite build --mode polkadot --outDir dist/polkadot",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sign": "node tools/sign-fixtures.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "@noble/hashes": "^2.5.0",
+    "@parity/product-sdk-host": "^0.37.0",
+    "@scure/sr25519": "^2.4.0",
+    "markdown-it": "^15.0.3",
+    "polkadot-api": "^3.3.1"
+  },
+  "devDependencies": {
+    "@polkadot/util": "^14.0.3",
+    "@polkadot/util-crypto": "^14.0.3",
+    "@types/node": "^26.6.11",
+    "neverthrow": "^8.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  },
+  "private": true
+}
