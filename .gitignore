@@ -1,0 +1,6 @@
+node_modules/
+dist/
+
+# Never committed, whatever they hold. Public network settings live in networks/.
+.env
+.env.*
