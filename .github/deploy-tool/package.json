@@ -1,0 +1,8 @@
+{
+  "name": "deploy-tool",
+  "description": "The deploy CLI, with its whole dependency tree pinned by the lockfile: it runs with the deploy key.",
+  "private": true,
+  "dependencies": {
+    "@polkadot-community-foundation/polkadot-app-deploy": "0.22.1"
+  }
+}
