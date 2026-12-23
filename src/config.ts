@@ -1,6 +1,7 @@
-// Build-time settings. Each network has its own Vite mode and .env file:
-//   npm run build:paseo     → .env.paseo     (publishing.paseo)
-//   npm run build:polkadot  → .env.polkadot  (publish.dot)
+// Build-time settings. Each network has its own Vite mode and settings file:
+//   npm run build:paseo     → .env.paseo              (publishing.paseo)
+//   npm run build:devnet    → networks/devnet.json    (publishing.dot)
+//   npm run build:polkadot  → networks/polkadot.json  (publishing.dot)
 //   npm run dev             → .env.development (local keys outside dot.li)
 // Only VITE_* variables reach the browser.
 

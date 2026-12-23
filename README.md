@@ -113,16 +113,19 @@ The page sends it already wrapped. V1 fixtures still verify but are abandoned.
   signs. The reader fetches images through the User-Agent, checks them against their id and shows them as
   `blob:` URLs (the only images the CSP allows); web images are never loaded.
 
-Builds per network (settings in `.env.paseo` / `.env.polkadot`, read by `src/config.ts`):
+Builds per network (settings in `networks/devnet.json` / `networks/polkadot.json`, or `.env.paseo`, read by
+`src/config.ts`). `networks/` holds public values only and wins over `.env` files and the
+environment. `.env` files are never committed:
 
 ```sh
 npm run build:paseo      # dist/paseo     publishing.paseo, diagnostics on
-npm run build:polkadot   # dist/polkadot  publish.dot
+npm run build:devnet     # dist/devnet    publishing.dot, diagnostics on
+npm run build:polkadot   # dist/polkadot  publishing.dot
 ```
 
 **Deploy** with bulletin-deploy. `bulletin-deploy.config.ts` (found by walking up from the deployed
 folder) publishes the product manifest: name, description and icon (`brand/icon.png`, drawn from
-`brand/icon.svg`). Its domain is `VITE_PRODUCT_ID` from `.env.<network>`; `DEPLOY_NETWORK` picks the
+`brand/icon.svg`). Its domain is the network's `VITE_PRODUCT_ID`; `DEPLOY_NETWORK` picks the
 network (default `paseo`) and must match the folder being deployed.
 
 ```sh

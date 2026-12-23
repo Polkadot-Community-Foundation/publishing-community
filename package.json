@@ -6,6 +6,7 @@
     "dev:paseo": "vite --mode paseo",
     "build": "tsc --noEmit && vite build",
     "build:paseo": "tsc --noEmit && vite build --mode paseo --outDir dist/paseo",
+    "build:devnet": "tsc --noEmit && vite build --mode devnet --outDir dist/devnet",
     "build:polkadot": "tsc --noEmit && vite build --mode polkadot --outDir dist/polkadot",
     "preview": "vite preview",
     "test": "vitest run",
