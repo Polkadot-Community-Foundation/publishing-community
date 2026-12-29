@@ -91,19 +91,16 @@ export function resolveFromArticle(src: string, articlePath: string): string | n
 }
 
 /**
- * Which file an image path refers to. When the article's own path in the folder is known, the file
- * at exactly that place wins. Otherwise the same file name, preferring the file whose folder path
- * ends like the article's path ("images/a.png" over "other/a.png"). Null if none.
+ * Which file an image path refers to: the one it points to from the article's own path or, if that
+ * isn't known, the one at the path as written. The same file name is only enough for files picked
+ * on their own: elsewhere in a folder, it may be a private file. Null if none.
  */
 export function matchImageFile<F extends DroppedImageFile>(src: string, files: readonly F[], articlePath?: string): F | null {
-  const exact = articlePath !== undefined && isLocalImageSrc(src) ? resolveFromArticle(src, articlePath)?.toLowerCase() : undefined;
-  const there = exact ? files.find((f) => f.path.toLowerCase() === exact) : undefined;
-  if (there) return there;
   const wanted = normalizeImagePath(src).toLowerCase();
-  const name = baseName(wanted);
-  const candidates = files.filter((f) => baseName(f.path) === name);
-  if (candidates.length <= 1) return candidates[0] ?? null;
-  return candidates.find((f) => f.path.toLowerCase().endsWith(`/${wanted}`) || f.path.toLowerCase() === wanted) ?? candidates[0];
+  const place = articlePath === undefined ? wanted : resolveFromArticle(src, articlePath)?.toLowerCase();
+  const there = isLocalImageSrc(src) ? files.find((f) => f.path.toLowerCase() === place) : undefined;
+  if (there || articlePath?.includes('/')) return there ?? null;
+  return files.find((f) => !f.path.includes('/') && baseName(f.path) === baseName(wanted)) ?? null;
 }
 
 /** Local paths only: ipfs:// images are already published, web images are never loaded. */

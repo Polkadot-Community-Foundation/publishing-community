@@ -112,7 +112,7 @@ The page sends it already wrapped. V1 fixtures still verify but are abandoned.
 - **Host calls** are all in `src/host/truapiBackend.ts`; `src/host/localBackend.ts` is the development stand-in.
 - **Images** (`src/images.ts` pure, `src/imageSlots.ts`, `src/publish/prepareImage.ts`): a published
   image is `![alt](ipfs://<cid>)`, the CID being the blake2b-256 of its bytes, so the article's signature
-  pins it. Drafts keep their own paths; dropped files (or a whole folder) are matched by file name, or
+  pins it. Drafts keep their own paths; dropped files are matched by file name (in a folder, by place), or
   dropped onto a placeholder. Each image is re-saved in the browser (WebP, at most 2000px wide, no
   metadata such as GPS; GIFs kept as they are) and must fit one Bulletin upload. Publishing uploads the
   images, rewrites their paths to `ipfs://` links (checked: nothing else in the text may change), then
