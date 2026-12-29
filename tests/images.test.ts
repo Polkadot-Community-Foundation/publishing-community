@@ -55,10 +55,11 @@ describe('image types and sizes', () => {
 
 describe('matching dropped files', () => {
   const files = [{ path: 'article/images/Diagram.png' }, { path: 'article/other/diagram.png' }, { path: 'my pic.jpg' }];
-  it('by file name, preferring the same folder, decoding %20', () => {
-    expect(matchImageFile('other/diagram.png', files)).toBe(files[1]);
-    expect(matchImageFile('images/diagram.png', files)).toBe(files[0]);
+  it('by place in a folder, else by file name, decoding %20', () => {
+    expect(matchImageFile('other/diagram.png', files, 'article/post.md')).toBe(files[1]);
+    expect(matchImageFile('images/diagram.png', files, 'article/post.md')).toBe(files[0]);
     expect(matchImageFile('./my%20pic.jpg', files)).toBe(files[2]);
+    expect(matchImageFile('images/my%20pic.jpg', files, 'post.md')).toBe(files[2]);
     expect(matchImageFile('https://example.com/x/my%20pic.jpg?w=2', files)).toBe(files[2]);
     expect(matchImageFile('missing.png', files)).toBe(null);
   });
@@ -81,10 +82,17 @@ describe('matching files from the article’s folder', () => {
     expect(matchImageFile('../shared/logo.png', files, 'blog/a/post.md')).toBe(files[2]);
   });
 
-  it('falls back to the file name when the exact place has nothing', () => {
-    expect(matchImageFile('assets/logo.png', files, 'blog/a/post.md')).toBe(files[2]);
-    expect(matchImageFile('../../../logo.png', files, 'blog/a/post.md')).toBe(files[2]);
-    expect(matchImageFile('gone.png', files, 'blog/a/post.md')).toBe(null);
+  it('never takes a file with the same name from elsewhere in the folder', () => {
+    const dropped = [...files, { path: 'logo.png' }];
+    for (const src of ['assets/logo.png', 'logo.png', '../../../logo.png', 'https://example.com/../../../shared/logo.png']) {
+      expect(matchImageFile(src, dropped, 'blog/a/post.md')).toBe(null);
+      expect(matchImageFile(src, files)).toBe(null);
+    }
+  });
+
+  it('without the article’s place, takes the file at the path as written', () => {
+    expect(matchImageFile('blog/shared/logo.png', files)).toBe(files[2]);
+    expect(matchImageFile('shared/logo.png', files)).toBe(null);
   });
 
   it('resolves a path from the article, never above the folder', () => {

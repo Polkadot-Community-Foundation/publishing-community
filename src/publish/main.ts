@@ -189,7 +189,7 @@ async function takeMarkdown(file: File): Promise<boolean> {
 
 /**
  * Files dropped or chosen: an article (.md), images, or both (also a whole folder). Images go to
- * the article image with the same file name, or to `target` (the placeholder they were dropped on).
+ * the article image they match (matchImageFile), or to `target` (the placeholder they were dropped on).
  */
 async function takeFiles(files: DroppedFile[], target?: string): Promise<void> {
   if (isBusy(state.flow) || published() && !files.some((f) => isMarkdownName(f.file.name))) return;
@@ -914,7 +914,7 @@ export function mountPublish(root: HTMLElement): () => void {
   on('paste', pasteImage);
 
   // Drag and drop anywhere on the page: an article, images, or a folder with both. Images
-  // dropped onto a placeholder go there; elsewhere they're matched to the article by file name.
+  // dropped onto a placeholder go there; elsewhere they're matched to the article's images.
   let dragDepth = 0;
   let overSlot: HTMLElement | null = null;
   const highlight = (slot: HTMLElement | null) => {
