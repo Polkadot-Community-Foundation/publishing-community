@@ -23,6 +23,20 @@ export function shortKey(publicKeyHex: string): string {
   return `${publicKeyHex.slice(0, 8)}…${publicKeyHex.slice(-6)}`;
 }
 
+/** The identity shown while a name is unknown: the shortened public key. */
+export function keyIdentity(publicKeyHex: string): AuthorIdentity {
+  return { name: shortKey(publicKeyHex), source: 'key' };
+}
+
+/** The promise's value, or undefined if it hasn't settled within `ms`. The promise itself goes on. */
+export async function withinMs<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), ms);
+  });
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
 /**
  * Placeholder names for specific keys. The local test key (tools/sign-fixtures.ts, derived
  * from a public string) signs the sample fixtures and shows as "test.01".
@@ -37,7 +51,7 @@ export type NamesLookup = (publicKeyHex: string) => Promise<Outcome<AccountNames
 function resolveV1Author(publicKeyHex: string): AuthorIdentity {
   const known = PLACEHOLDER_BY_KEY[publicKeyHex.toLowerCase()];
   if (known) return { name: known, source: 'placeholder' };
-  return { name: shortKey(publicKeyHex), source: 'key' };
+  return keyIdentity(publicKeyHex);
 }
 
 async function resolveV2Author(publicKeyHex: string, lookup: NamesLookup | undefined): Promise<AuthorIdentity> {
@@ -45,7 +59,7 @@ async function resolveV2Author(publicKeyHex: string, lookup: NamesLookup | undef
   const result = await lookup(publicKeyHex);
   if (!result.ok) throw new Error(`dotNS lookup failed: ${result.problem.detail}`);
   const name = displayName(result.value);
-  return name ? { name, source: 'dotns' } : { name: shortKey(publicKeyHex), source: 'key' };
+  return name ? { name, source: 'dotns' } : keyIdentity(publicKeyHex);
 }
 
 /**
