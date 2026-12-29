@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveAuthor } from '../src/identity.ts';
+import { resolveAuthor, withinMs } from '../src/identity.ts';
 
 const key = '0x36c636adb46ef3b963ce7b610acf8edd57d90cf59c8d19ebbf897451b4a9ee45';
 
@@ -24,5 +24,14 @@ describe('resolveAuthor', () => {
   });
   it('unknown version: no source', async () => {
     await expect(resolveAuthor(3, key)).rejects.toThrow(/no author name source/);
+  });
+});
+
+describe('withinMs', () => {
+  it('gives the value when it comes in time', async () => {
+    expect(await withinMs(Promise.resolve('alice'), 50)).toBe('alice');
+  });
+  it('gives undefined for a promise that never settles', async () => {
+    expect(await withinMs(new Promise(() => {}), 10)).toBeUndefined();
   });
 });
