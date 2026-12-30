@@ -9,8 +9,6 @@ import {
   isLocalImageSrc,
   looksLikeSvg,
   matchImageFile,
-  resolveFromArticle,
-  webImageUrl,
   MAX_IMAGE_WIDTH,
   sniffImageType,
   targetSize,
@@ -55,49 +53,12 @@ describe('image types and sizes', () => {
 
 describe('matching dropped files', () => {
   const files = [{ path: 'article/images/Diagram.png' }, { path: 'article/other/diagram.png' }, { path: 'my pic.jpg' }];
-  it('by place in a folder, else by file name, decoding %20', () => {
-    expect(matchImageFile('other/diagram.png', files, 'article/post.md')).toBe(files[1]);
-    expect(matchImageFile('images/diagram.png', files, 'article/post.md')).toBe(files[0]);
+  it('by file name, preferring the same folder, decoding %20', () => {
+    expect(matchImageFile('other/diagram.png', files)).toBe(files[1]);
+    expect(matchImageFile('images/diagram.png', files)).toBe(files[0]);
     expect(matchImageFile('./my%20pic.jpg', files)).toBe(files[2]);
-    expect(matchImageFile('images/my%20pic.jpg', files, 'post.md')).toBe(files[2]);
     expect(matchImageFile('https://example.com/x/my%20pic.jpg?w=2', files)).toBe(files[2]);
     expect(matchImageFile('missing.png', files)).toBe(null);
-  });
-});
-
-describe('images on other websites', () => {
-  it('knows the site to name and the address to open', () => {
-    expect(webImageUrl('https://example.com/a.png?w=2')?.host).toBe('example.com');
-    expect(webImageUrl('//cdn.example.com/a.png')?.href).toBe('https://cdn.example.com/a.png');
-    for (const src of ['images/a.png', 'data:image/png;base64,AA', 'https://']) expect(webImageUrl(src)).toBe(null);
-  });
-});
-
-describe('matching files from the article’s folder', () => {
-  const files = ['blog/a/images/1.png', 'blog/b/images/1.png', 'blog/shared/logo.png'].map((path) => ({ path }));
-
-  it('takes the file next to the article when other posts use the same names', () => {
-    expect(matchImageFile('images/1.png', files, 'blog/b/post.md')).toBe(files[1]);
-    expect(matchImageFile('./images/1.png', files, 'blog/a/post.md')).toBe(files[0]);
-    expect(matchImageFile('../shared/logo.png', files, 'blog/a/post.md')).toBe(files[2]);
-  });
-
-  it('never takes a file with the same name from elsewhere in the folder', () => {
-    const dropped = [...files, { path: 'logo.png' }];
-    for (const src of ['assets/logo.png', 'logo.png', '../../../logo.png', 'https://example.com/../../../shared/logo.png']) {
-      expect(matchImageFile(src, dropped, 'blog/a/post.md')).toBe(null);
-      expect(matchImageFile(src, files)).toBe(null);
-    }
-  });
-
-  it('without the article’s place, takes the file at the path as written', () => {
-    expect(matchImageFile('blog/shared/logo.png', files)).toBe(files[2]);
-    expect(matchImageFile('shared/logo.png', files)).toBe(null);
-  });
-
-  it('resolves a path from the article, never above the folder', () => {
-    expect(resolveFromArticle('../shared/logo.png', 'blog/a/post.md')).toBe('blog/shared/logo.png');
-    expect(resolveFromArticle('../../x.png', 'a/post.md')).toBe(null);
   });
 });
 

@@ -64,12 +64,6 @@ A separate page for authors. Two clicks: drop a file, then publish.
   article exactly as the reader will, with an "Unsigned draft" placeholder where the author bar
   goes. Notes on anything the reader will display differently (images, blocked links, no title)
   sit above the article.
-- **Find images**: a page can't read the files next to the one you choose. When the article uses local
-  images, the bar says how many are needed and *Find images* asks for the article's folder, then fills them
-  all. Dropping the folder, or the file together with its images, skips this step. Only images the article
-  names are read, and nothing is uploaded before publishing.
-- **Images on other websites** are never downloaded. Each is flagged in place with its site and a
-  link to open it; the author pastes, drops or chooses a copy, or publishes without it.
 - A **bar fixed to the bottom of the screen** shows the file details, *Replace*, and two buttons:
   *Publish with Product account* or *Publish with Identity account*. One click signs the text
   (checked with the reader's own parser), then stores it. The placeholder then becomes the real
@@ -112,13 +106,12 @@ The page sends it already wrapped. V1 fixtures still verify but are abandoned.
 - **Host calls** are all in `src/host/truapiBackend.ts`; `src/host/localBackend.ts` is the development stand-in.
 - **Images** (`src/images.ts` pure, `src/imageSlots.ts`, `src/publish/prepareImage.ts`): a published
   image is `![alt](ipfs://<cid>)`, the CID being the blake2b-256 of its bytes, so the article's signature
-  pins it. Drafts keep their own paths; dropped files are matched by file name (in a folder, by place), or
+  pins it. Drafts keep their own paths; dropped files (or a whole folder) are matched by file name, or
   dropped onto a placeholder. Each image is re-saved in the browser (WebP, at most 2000px wide, no
   metadata such as GPS; GIFs kept as they are) and must fit one Bulletin upload. Publishing uploads the
   images, rewrites their paths to `ipfs://` links (checked: nothing else in the text may change), then
   signs. The reader fetches images through the User-Agent, checks them against their id and shows them as
-  `blob:` URLs (the only images the CSP allows). Web images are never loaded:
-  the reader names the site and links to the image.
+  `blob:` URLs (the only images the CSP allows); web images are never loaded.
 
 Builds per network (settings in `networks/devnet.json` / `networks/polkadot.json`, or `.env.paseo`, read by
 `src/config.ts`). `networks/` holds public values only and wins over `.env` files and the
