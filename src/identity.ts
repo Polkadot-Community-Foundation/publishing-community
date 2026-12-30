@@ -28,15 +28,6 @@ export function keyIdentity(publicKeyHex: string): AuthorIdentity {
   return { name: shortKey(publicKeyHex), source: 'key' };
 }
 
-/** The promise's value, or undefined if it hasn't settled within `ms`. The promise itself goes on. */
-export async function withinMs<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const limit = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => resolve(undefined), ms);
-  });
-  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
-}
-
 /**
  * Placeholder names for specific keys. The local test key (tools/sign-fixtures.ts, derived
  * from a public string) signs the sample fixtures and shows as "test.01".
@@ -65,7 +56,7 @@ async function resolveV2Author(publicKeyHex: string, lookup: NamesLookup | undef
 /**
  * Resolve the signer's name using the source for this envelope version.
  * Throws if there is no source for the version or the lookup fails; the reader then
- * shows "Unknown author" (the signature is still verified).
+ * keeps showing the short key (the signature is still verified).
  */
 export async function resolveAuthor(version: number, publicKeyHex: string, lookup?: NamesLookup): Promise<AuthorIdentity> {
   if (version === 1) return resolveV1Author(publicKeyHex);
