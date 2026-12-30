@@ -79,21 +79,43 @@ export function normalizeImagePath(src: string): string {
 
 const baseName = (p: string) => p.slice(p.lastIndexOf('/') + 1).toLowerCase();
 
+/** Where a local image path points, seen from the article's own place in a folder. Null outside that folder. */
+export function resolveFromArticle(src: string, articlePath: string): string | null {
+  const parts = articlePath.split('/').slice(0, -1);
+  for (const part of normalizeImagePath(src).split('/')) {
+    if (part === '' || part === '.') continue;
+    if (part !== '..') parts.push(part);
+    else if (parts.pop() === undefined) return null;
+  }
+  return parts.join('/');
+}
+
 /**
- * Which dropped file an image path refers to: the same file name, preferring the file whose
- * folder path ends like the article's path ("images/a.png" over "other/a.png"). Null if none.
+ * Which file an image path refers to: the one it points to from the article's own path or, if that
+ * isn't known, the one at the path as written. The same file name is only enough for files picked
+ * on their own: elsewhere in a folder, it may be a private file. Null if none.
  */
-export function matchImageFile<F extends DroppedImageFile>(src: string, files: readonly F[]): F | null {
+export function matchImageFile<F extends DroppedImageFile>(src: string, files: readonly F[], articlePath?: string): F | null {
   const wanted = normalizeImagePath(src).toLowerCase();
-  const name = baseName(wanted);
-  const candidates = files.filter((f) => baseName(f.path) === name);
-  if (candidates.length <= 1) return candidates[0] ?? null;
-  return candidates.find((f) => f.path.toLowerCase().endsWith(`/${wanted}`) || f.path.toLowerCase() === wanted) ?? candidates[0];
+  const place = articlePath === undefined ? wanted : resolveFromArticle(src, articlePath)?.toLowerCase();
+  const there = isLocalImageSrc(src) ? files.find((f) => f.path.toLowerCase() === place) : undefined;
+  if (there || articlePath?.includes('/')) return there ?? null;
+  return files.find((f) => !f.path.includes('/') && baseName(f.path) === baseName(wanted)) ?? null;
 }
 
 /** Local paths only: ipfs:// images are already published, web images are never loaded. */
 export function isLocalImageSrc(src: string): boolean {
   return src !== '' && !/^[a-z][a-z0-9+.-]*:/i.test(src) && !src.startsWith('//');
+}
+
+/** The address of an image on a website, to open it and to name the site. Null for anything else. */
+export function webImageUrl(src: string): URL | null {
+  if (!/^(https?:)?\/\//i.test(src)) return null;
+  try {
+    return new URL(src.startsWith('//') ? `https:${src}` : src);
+  } catch {
+    return null;
+  }
 }
 
 export const formatBytes = (n: number): string =>
