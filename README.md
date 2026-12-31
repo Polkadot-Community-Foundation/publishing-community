@@ -73,6 +73,14 @@ A separate page for authors. Two clicks: drop a file, then publish.
   (checked with the reader's own parser), then stores it. The placeholder then becomes the real
   verified author bar (top and bottom, as in the reader), and the bottom bar offers
   *Download signed file*, *Copy ID* and *Replace*. Dropping a new file anywhere replaces the article.
+- **Another key** (in the Publish menu) is for an account held in another wallet, for example one
+  that owns a dotNS name. The author gives its address and sees the name readers will see. The page
+  uploads the images, then shows a message to copy, sign elsewhere, and paste the signature of. Any
+  wallet that signs raw bytes with sr25519 works. In polkadot.js Apps it's *Developer → Sign and
+  verify*. A Polkadot Vault account must be in the polkadot.js extension, set to one network. The
+  signature is checked before anything is published. While it waits, the article is kept in
+  `localStorage`, so a reload doesn't lose it. Code: `src/publish/external.ts` (checks) and
+  `externalPanel.ts` (the panel).
 
 Our signing code lives in `src/publish/` and `tools/`, and the reader never imports it. The
 sr25519 library is one shared chunk, though, so its signing functions are in the reader's

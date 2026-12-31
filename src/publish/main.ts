@@ -15,7 +15,18 @@ import { shortKey, type AuthorIdentity } from '../identity.ts';
 import { fillPublishedSlot, imageSlots, setSlot, showSlotImage, slotSrc } from '../imageSlots.ts';
 import { cidFromImageSrc, formatBytes, imageSrcFor, matchImageFile, normalizeImagePath } from '../images.ts';
 import { headingDomId, imageSources, renderArticle, rewriteImageSources } from '../markdown.ts';
-import { initialPublish, isBusy, publishNext, signingPayload, type PublishEvent, type PublishState } from './flow.ts';
+import {
+  checkSignature,
+  clearWaiting,
+  loadWaiting,
+  parseAccount,
+  previewAuthor,
+  saveWaiting,
+  type AuthorPreview,
+  type ExternalAccount,
+} from './external.ts';
+import { ACCOUNT_INPUT, accountStep, COPY_MESSAGE, signatureStep, type AccountStep, type SignatureStep } from './externalPanel.ts';
+import { initialPublish, isBusy, publishNext, signingPayload, type PublishAccount, type PublishEvent, type PublishState } from './flow.ts';
 import { articleIdFor, checkArticle, decodeMarkdownFile, FileProblem, isMarkdownName, type ArticleCheck, type MarkdownFileInfo } from './markdownFile.ts';
 import { ImageProblem, prepareImage, type PreparedImage } from './prepareImage.ts';
 import { initialSession, menuEntry, sessionNext, type Session, type SessionEvent } from './session.ts';
@@ -42,6 +53,8 @@ interface State {
   warningsSkipped: boolean;
   /** The "Publish as" menu is open. */
   menuOpen: boolean;
+  /** Publishing with another key: the panel asking for the account, then for its signature. */
+  external: ExternalState | null;
   /** Something is being dragged over the page; `images` when it's only images. */
   dragging: false | 'files' | 'images';
   /** Files for the article's images, by the image address as written in the article. */
@@ -52,6 +65,11 @@ type ImageEntry =
   | { s: 'preparing'; name: string }
   | { s: 'ready'; name: string; image: PreparedImage }
   | { s: 'error'; name: string; message: string };
+
+type ExternalState =
+  | { s: 'account'; panel: AccountStep; account: ExternalAccount | null; author: AuthorPreview | null }
+  | { s: 'uploading'; account: ExternalAccount; author: AuthorPreview | null }
+  | { s: 'signature'; panel: SignatureStep; account: ExternalAccount; author: AuthorPreview | null };
 
 /** A dropped file, with its path inside a dropped folder (else just its name). */
 interface DroppedFile {
@@ -69,6 +87,7 @@ const state: State = {
   diagnosticsOpen: false,
   warningsSkipped: false,
   menuOpen: false,
+  external: null,
   dragging: false,
   images: new Map(),
 };
@@ -155,6 +174,8 @@ async function takeMarkdown(file: File): Promise<boolean> {
   const articleId = articleIdFor(check.title, info.name);
   for (const entry of state.images.values()) if (entry.s === 'ready') URL.revokeObjectURL(entry.image.url);
   uploadedImages.clear();
+  clearWaiting(browserStore);
+  restored = false;
   // Re-render the preview with the real id so in-article links point at its headings.
   set({
     file: info,
@@ -164,6 +185,7 @@ async function takeMarkdown(file: File): Promise<boolean> {
     flow: publishNext(state.flow, { type: 'reset' }),
     warningsSkipped: false,
     menuOpen: false,
+    external: null,
     images: new Map(),
   });
   history.replaceState(null, '', `${location.pathname}${location.search}#${PUBLISH_ROUTE}`);
@@ -279,7 +301,7 @@ async function login(): Promise<void> {
 /** Images already stored on Bulletin during this draft (by CID), so a retry skips them. */
 const uploadedImages = new Set<string>();
 /** What the current attempt publishes: the article with ipfs:// image links, and those images. */
-let pending: { account: Account; publicKey: string; markdown: string; images: PreparedImage[] } | null = null;
+let pending: { account: PublishAccount; publicKey: string; markdown: string; images: PreparedImage[] } | null = null;
 
 /**
  * One click in the menu: upload the images, put their ipfs:// links into the article, sign it
@@ -287,7 +309,14 @@ let pending: { account: Account; publicKey: string; markdown: string; images: Pr
  */
 async function publish(account: Account): Promise<void> {
   const entry = menuEntry(account, state.session);
-  if (!state.file || !backend || isBusy(state.flow) || entry.action !== 'publish' || !entry.publicKey) return;
+  if (entry.action !== 'publish' || !entry.publicKey) return;
+  state.external = null;
+  await publishWith(account, entry.publicKey);
+}
+
+/** Start an attempt with this key. False if it couldn't start (the reason is on the page). */
+async function publishWith(account: PublishAccount, publicKey: string): Promise<boolean> {
+  if (!state.file || !backend || isBusy(state.flow)) return false;
   state.menuOpen = false;
 
   const links = new Map<string, string>();
@@ -299,13 +328,17 @@ async function publish(account: Account): Promise<void> {
     images.set(e.image.cid, e.image);
   }
   const rewritten = rewriteImageSources(state.file.markdown, links);
-  if (!rewritten.ok) return set({ fileError: rewritten.reason });
+  if (!rewritten.ok) {
+    set({ fileError: rewritten.reason });
+    return false;
+  }
   if (links.size) trace('images', 'article with image links', { links: Object.fromEntries(links) });
 
   const toUpload = [...images.values()].filter((i) => !uploadedImages.has(i.cid));
-  pending = { account, publicKey: entry.publicKey, markdown: rewritten.markdown, images: toUpload };
+  pending = { account, publicKey, markdown: rewritten.markdown, images: toUpload };
   flowEvent({ type: 'start', account, images: toUpload.length });
   await continuePublish();
+  return true;
 }
 
 /** Run the current attempt from wherever it is: images, then signing, then the article. */
@@ -323,6 +356,7 @@ async function continuePublish(): Promise<void> {
     flowEvent({ type: 'imageUploaded' });
   }
   if (state.flow.s !== 'signing') return;
+  if (account === 'external') return askForSignature();
 
   const payload = signingPayload(publicKey, markdown);
   trace('flow', 'payload to sign', { account, publicKey, payload });
@@ -346,6 +380,7 @@ async function upload(): Promise<void> {
   const result = await backend.upload(bytes);
   if (!result.ok) return flowEvent({ type: 'uploadFailed', problem: result.problem });
   if (result.value !== localHash) trace('flow', '⚠ dot.li key differs from the local blake2b-256 of the file', { host: result.value, localHash });
+  clearWaiting(browserStore);
   focusAfterRender = '#copy-link';
   flowEvent({ type: 'uploaded', hash: result.value, at: new Date().toISOString() });
 }
@@ -355,8 +390,113 @@ function retryUpload(): void {
   void upload();
 }
 
-/** Who the byline shows once published: the dotNS name for the identity account, the key otherwise. */
+// ---------- publishing with another key (external.ts) ----------
+
+const browserStore = () => localStorage;
+/** The article came back after a reload, so the author's own file may differ from it (image links). */
+let restored = false;
+
+function openAccountStep(): void {
+  const panel = accountStep({
+    change: (text) => {
+      const parsed = parseAccount(text);
+      const account = parsed.ok ? parsed.value : null;
+      state.external = { s: 'account', panel, account, author: null };
+      panel.showAuthor(null, '');
+      if (account) void lookUpAuthor(account);
+    },
+    submit: (text) => void submitAccount(text),
+    cancel: () => {
+      focusAfterRender = '#publish-trigger';
+      set({ external: null });
+    },
+  });
+  focusAfterRender = `#${ACCOUNT_INPUT}`;
+  set({ menuOpen: false, external: { s: 'account', panel, account: null, author: null } });
+}
+
+/** Show who readers will see, wherever the author has got to by the time the answer arrives. */
+async function lookUpAuthor(account: ExternalAccount): Promise<void> {
+  const show = (author: AuthorPreview) => {
+    if (state.external?.account?.publicKey !== account.publicKey) return;
+    state.external.author = author;
+    if (state.external.s !== 'uploading') state.external.panel.showAuthor(author, account.publicKey);
+  };
+  show({ s: 'loading' });
+  const b = await getBackend();
+  show(await previewAuthor(account.publicKey, b.namesOf, b.primaryNameOf));
+}
+
+async function submitAccount(text: string): Promise<void> {
+  const step = state.external;
+  if (step?.s !== 'account') return;
+  const parsed = parseAccount(text);
+  if (!parsed.ok) return step.panel.showProblem(parsed.message);
+  if (!backend) return step.panel.showProblem('Still connecting. Try again in a moment.');
+  if (preparingImages()) return step.panel.showProblem('Your images are still being prepared. Try again in a moment.');
+  state.external = { s: 'uploading', account: parsed.value, author: step.author };
+  if (!(await publishWith('external', parsed.value.publicKey))) set({ external: step });
+}
+
+/** The images are stored: show the message to sign, and keep the article in case of a reload. */
+function askForSignature(): void {
+  const step = state.external;
+  if (!pending || !state.file || !step?.account) return;
+  const { publicKey, markdown } = pending;
+  const { account, author } = step;
+  const kept = saveWaiting(browserStore, { ...account, fileName: state.file.name, markdown });
+  const message = bytesToHex(signingPayload(publicKey, markdown));
+  trace('flow', 'waiting for a pasted signature', { publicKey, message, kept });
+  const panel = signatureStep(account, message, kept, {
+    submit: (text) => void submitSignature(text),
+    cancel: () => {
+      clearWaiting(browserStore);
+      state.external = null;
+      focusAfterRender = '#publish-trigger';
+      flowEvent({ type: 'signFailed', problem: { kind: 'rejected', detail: 'Cancelled on the page' } });
+    },
+  });
+  panel.showAuthor(author);
+  focusAfterRender = `#${COPY_MESSAGE}`;
+  set({ external: { s: 'signature', panel, account, author } });
+}
+
+async function submitSignature(text: string): Promise<void> {
+  const step = state.external;
+  if (step?.s !== 'signature' || !pending || state.flow.s !== 'signing') return;
+  const { publicKey, markdown } = pending;
+  const checked = checkSignature(publicKey, markdown, text);
+  if (!checked.ok) return step.panel.showProblem(checked.message);
+  if (!backend) return step.panel.showProblem('Still connecting. Try again in a moment.');
+  flowEvent({ type: 'signature', publicKey, markdown, signature: checked.value });
+  await upload();
+}
+
+/** After a reload: back to the article that was waiting for its signature. */
+function restoreWaiting(): void {
+  if (state.file) return;
+  const waiting = loadWaiting(browserStore);
+  if (!waiting) return;
+  const { address, publicKey, fileName, markdown } = waiting;
+  try {
+    state.file = decodeMarkdownFile(fileName, new TextEncoder().encode(markdown));
+  } catch {
+    return clearWaiting(browserStore);
+  }
+  state.check = checkArticle(markdown, PUBLISH_ROUTE);
+  state.articleId = articleIdFor(state.check.title, fileName);
+  restored = true;
+  pending = { account: 'external', publicKey, markdown, images: [] };
+  state.external = { s: 'uploading', account: { address, publicKey }, author: null };
+  flowEvent({ type: 'start', account: 'external', images: 0 });
+  askForSignature();
+  void lookUpAuthor({ address, publicKey });
+}
+
+/** Who the byline shows once published: the account's name if we know it, the key otherwise. */
 function publishedAuthor(p: Published): AuthorIdentity {
+  const external = state.external?.author;
+  if (p.account === 'external' && external?.s === 'ready') return external.author;
   const i = state.session.identity;
   if (p.account === 'identity' && i.s === 'ready') return { name: i.username, source: 'dotns' };
   return { name: shortKey(p.signed.envelope.publicKey), source: 'key' };
@@ -501,7 +641,21 @@ function menuOption(account: Account): HTMLElement {
   return item;
 }
 
-/** One Publish button; it opens a "Publish as" menu with both accounts. */
+/** The last choice in the menu: sign in another wallet and paste the signature. */
+function otherKeyOption(): HTMLElement {
+  const item = button('', 'publish-option', openAccountStep);
+  item.id = 'publish-option-external';
+  item.setAttribute('role', 'menuitem');
+  const avatar = h('span', 'avatar', h('span', 'avatar-face draft-face', '+'));
+  avatar.setAttribute('aria-hidden', 'true');
+  item.append(
+    avatar,
+    h('span', 'publish-option-text', h('span', 'publish-option-name', 'Another key'), h('span', 'publish-option-sub', 'Sign in polkadot.js or Polkadot Vault')),
+  );
+  return item;
+}
+
+/** One Publish button; it opens a "Publish as" menu with both accounts and "Another key". */
 function publishMenu(): HTMLElement {
   const { menuOpen, flow } = state;
   const preparing = preparingImages();
@@ -510,7 +664,9 @@ function publishMenu(): HTMLElement {
     flow.s === 'uploadingImages'
       ? `Uploading images ${flow.done + 1}/${flow.total}…`
       : flow.s === 'signing'
-        ? 'Signing…'
+        ? flow.account === 'external'
+          ? 'Waiting for signature…'
+          : 'Signing…'
         : flow.s === 'uploading'
           ? 'Publishing…'
           : preparing
@@ -536,7 +692,7 @@ function publishMenu(): HTMLElement {
 
   const title = h('div', 'publish-menu-title', 'Publish as');
   title.id = 'publish-menu-title';
-  const menu = h('div', 'publish-menu', title, ...MENU_ACCOUNTS.map(menuOption));
+  const menu = h('div', 'publish-menu', title, ...MENU_ACCOUNTS.map(menuOption), otherKeyOption());
   menu.id = 'publish-menu';
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-labelledby', title.id);
@@ -614,7 +770,7 @@ function publishedControls(p: Published): HTMLElement[] {
 /** The images became ipfs:// links, so the published text differs from the file: offer it. */
 function downloadPublished(p: Published): HTMLElement | null {
   const markdown = p.signed.envelope.markdown;
-  if (!state.file || markdown === state.file.markdown) return null;
+  if (!state.file || (markdown === state.file.markdown && !restored)) return null;
   const link = h('a', 'text-action', 'Download the published Markdown');
   link.href = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
   link.download = state.file.name;
@@ -645,12 +801,19 @@ function flowMessage(): HTMLElement | null {
   return null;
 }
 
+/** The panel for another key, while it needs something from the author. */
+function externalPanel(): HTMLElement | null {
+  const { external, flow } = state;
+  if (external?.s === 'account' && !isBusy(flow) && flow.s !== 'published') return external.panel.el;
+  return external?.s === 'signature' && flow.s === 'signing' ? external.panel.el : null;
+}
+
 function bottomBar(file: MarkdownFileInfo, check: ArticleCheck): HTMLElement {
   const p = published();
   const controls = p ? publishedControls(p) : draftControls(file, check);
-  const bar = h('div', `publish-bar${p ? ' is-published' : ''}`, h('div', 'publish-bar-inner', ...controls));
+  const bar = h('div', `publish-bar${p ? ' is-published' : ''}`, externalPanel(), h('div', 'publish-bar-inner', ...controls));
   const message = state.fileError ? h('p', 'problem', state.fileError) : flowMessage();
-  if (message) bar.firstElementChild!.append(message);
+  if (message) bar.lastElementChild!.append(message);
   return bar;
 }
 
@@ -743,10 +906,13 @@ function render(): void {
 
   // Rebuilding the page drops focus: put it back on the same control (or where an action asked).
   const activeId = document.activeElement?.id;
+  const panelScroll = app.querySelector('.external-panel')?.scrollTop ?? 0;
   const logScroll = app.querySelector('.diag-log')?.scrollTop ?? 0;
   app.replaceChildren(...[reader, bottomBar(file, check), overlay, diagnosticsPanel()].filter((n): n is HTMLElement => n !== null));
   const logEl = app.querySelector('.diag-log');
   if (logEl) logEl.scrollTop = logScroll;
+  const panelEl = app.querySelector('.external-panel');
+  if (panelEl) panelEl.scrollTop = panelScroll;
   document.title = `${published() ? 'Published' : 'Preview'}: ${check.title ?? file.name} · Web3 Publishing`;
   window.scrollTo(0, scrollY);
   const target = focusAfterRender
@@ -842,6 +1008,7 @@ export function mountPublish(root: HTMLElement): () => void {
 
   const stopLog = onLog(renderSoonForLog);
   window.scrollTo(0, 0);
+  restoreWaiting();
   render();
   // Load both accounts once, up front, so the menu can show exactly how the author will appear.
   if (!sessionStarted) {

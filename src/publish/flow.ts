@@ -8,6 +8,8 @@
 //                    ├─signFailed(rejected)─▶ idle ("Signing cancelled")
 //                    └─signFailed(other)───▶ failed
 //   uploading ─uploadFailed─▶ uploadFailed ─retry (same envelope, no new signature)─▶ uploading
+// With account 'external', `signing` lasts until the author pastes a signature (checked before it
+// gets here, so a wrong paste stays in `signing`) or cancels.
 import { verify } from '@scure/sr25519';
 import { cidFromHash } from '../cid.ts';
 import {
@@ -22,6 +24,9 @@ import type { Account } from '../host/backend.ts';
 import { problemMessage, type Outcome, type Problem } from '../host/problems.ts';
 import { envelopeToJson } from './signing.ts';
 
+/** 'external': a key held in another wallet; the author pastes its signature (external.ts). */
+export type PublishAccount = Account | 'external';
+
 export interface SignedArticle {
   envelope: Envelope;
   /** The exact file that is uploaded. */
@@ -30,19 +35,19 @@ export interface SignedArticle {
 
 export type PublishState =
   | { s: 'idle'; notice: string | null }
-  | { s: 'uploadingImages'; account: Account; done: number; total: number }
-  | { s: 'imagesFailed'; account: Account; done: number; total: number; problem: Problem }
-  | { s: 'signing'; account: Account }
-  | { s: 'uploading'; account: Account; signed: SignedArticle; attempt: number }
-  | { s: 'uploadFailed'; account: Account; signed: SignedArticle; attempt: number; problem: Problem }
-  | { s: 'published'; account: Account; signed: SignedArticle; hash: string; cid: string; at: string }
+  | { s: 'uploadingImages'; account: PublishAccount; done: number; total: number }
+  | { s: 'imagesFailed'; account: PublishAccount; done: number; total: number; problem: Problem }
+  | { s: 'signing'; account: PublishAccount }
+  | { s: 'uploading'; account: PublishAccount; signed: SignedArticle; attempt: number }
+  | { s: 'uploadFailed'; account: PublishAccount; signed: SignedArticle; attempt: number; problem: Problem }
+  | { s: 'published'; account: PublishAccount; signed: SignedArticle; hash: string; cid: string; at: string }
   | { s: 'failed'; message: string; detail: string };
 
 export const initialPublish: PublishState = { s: 'idle', notice: null };
 
 export type PublishEvent =
   /** `images`: how many images must be uploaded before the article is signed. */
-  | { type: 'start'; account: Account; images: number }
+  | { type: 'start'; account: PublishAccount; images: number }
   | { type: 'imageUploaded' }
   | { type: 'imageFailed'; problem: Problem }
   | { type: 'signature'; publicKey: string; markdown: string; signature: string }
@@ -75,7 +80,7 @@ export function publishNext(state: PublishState, event: PublishEvent): PublishSt
     case 'signature': {
       if (state.s !== 'signing') return state;
       const built = buildSignedArticle(event.publicKey, event.markdown, event.signature);
-      if (!built.ok) return { s: 'failed', message: 'The signature from dot.li didn’t verify, so nothing was published.', detail: built.problem.detail };
+      if (!built.ok) return { s: 'failed', message: 'The signature didn’t verify, so nothing was published.', detail: built.problem.detail };
       return { s: 'uploading', account: state.account, signed: built.value, attempt: 1 };
     }
 
