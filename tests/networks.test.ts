@@ -14,6 +14,7 @@ describe('network settings', () => {
     for (const genesis of [c.assetHubGenesis, c.peopleGenesis, c.bulletinGenesis]) {
       expect(genesis).toMatch(/^0x[0-9a-f]{64}$/);
     }
+    expect(c.reverseResolver).toMatch(/^0x[0-9a-f]{40}$/);
   });
   it('no two chains share a genesis hash', () => {
     const hashes = ['devnet', 'polkadot'].flatMap((n) =>
