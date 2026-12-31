@@ -16,8 +16,8 @@
 .publish-layout {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--safe-top));
+  min-height: calc(100dvh - var(--safe-top));
 }
 .publish-layout > .reader,
 .publish-layout > .pub {
@@ -410,7 +410,7 @@
 
 .drop-overlay {
   position: fixed;
-  inset: 12px;
+  inset: calc(12px + var(--safe-top)) 12px 12px;
   z-index: 30;
   display: grid;
   place-items: center;
@@ -516,11 +516,11 @@ label.text-action:focus-within {
 
 .diagnostics {
   position: fixed;
-  top: 12px;
+  top: calc(12px + var(--safe-top));
   right: 12px;
   z-index: 40;
   width: min(560px, calc(100vw - 24px));
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 140px - var(--safe-top));
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 10px;

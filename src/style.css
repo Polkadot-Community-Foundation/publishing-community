@@ -24,6 +24,9 @@
   --serif: 'Source Serif 4', Charter, 'Bitstream Charter', Georgia, Cambria, 'Times New Roman', serif;
   --sans: 'Inter', 'Helvetica Neue', Helvetica, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --mono: Menlo, Monaco, 'SF Mono', Consolas, 'Courier New', monospace;
+  /* What the host draws over the page, such as the Polkadot app's top bar (0 in a plain browser).
+     Reads as 0 without viewport-fit=cover in index.html. */
+  --safe-top: env(safe-area-inset-top, 0px);
   color-scheme: light;
 }
 
@@ -41,6 +44,7 @@ html {
 
 body {
   margin: 0;
+  padding: var(--safe-top) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   background: var(--bg);
   color: var(--fg);
   font-family: var(--sans);
@@ -116,7 +120,7 @@ a {
   font-family: var(--sans);
   font-weight: 700;
   color: var(--fg);
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(24px + var(--safe-top));
 }
 .prose :is(h1, h2, h3, h4):focus {
   outline: none;
@@ -862,8 +866,8 @@ p > .img-slot:only-child {
 /* ---------- Verifying an article ---------- */
 
 .vload {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--safe-top));
+  min-height: calc(100dvh - var(--safe-top));
   display: flex;
   flex-direction: column;
   align-items: center;
