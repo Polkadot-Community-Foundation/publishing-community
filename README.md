@@ -27,6 +27,10 @@ VITE_PRODUCT_ID=XXX.paseo
 VITE_SHARE_BASE_URL=https://XXXX.paseo.li/
 VITE_ASSET_HUB_GENESIS=XXXX
 VITE_PEOPLE_GENESIS=XXXX
+# dotNS reverse resolver on Asset Hub, for authors with a primary name but no username. Empty = usernames only.
+# Paseo Next v2: 0xee3883d7eb60ee9bcd7f3bcd8f2f05302a9cc035
+# Polkadot:      0x194bc50ed31c0903e5761b37bc85fb7371a86e78
+VITE_DOTNS_REVERSE_RESOLVER=0xee3883d7eb60ee9bcd7f3bcd8f2f05302a9cc035
 VITE_FETCH_TIMEOUT_MS=60000
 # Diagnostics panel on /publish (also available with ?debug).
 VITE_DEBUG=1
@@ -80,7 +84,7 @@ download (never called). Separate builds would remove them. Old `/publish` and `
 - `src/loadArticle.ts`: `loadArticle(id)`: `#<cid>` through the User-Agent, else the explicit fixture map.
 - `src/envelope.ts`: parsing and verification (v1 and v2), plus the v2 signing payload.
 - `src/cid.ts`: blake2b-256 hash ↔ CID (pure).
-- `src/identity.ts`: `resolveAuthor(version, publicKey)`. **The author's name comes from a different source per envelope version:** v1 (v1 is discarded) uses one source (for now a placeholder: the local test key shows as `test.01`; any key without an identity shows as its short key), v2 uses dotNS (`DotnsGateway.AccountNames`) through the backend.
+- `src/identity.ts`: `resolveAuthor(version, publicKey)`. **The author's name comes from a different source per envelope version:** v1 (v1 is discarded) uses one source (for now a placeholder: the local test key shows as `test.01`; any key without an identity shows as its short key), v2 uses dotNS through the backend: the username (`DotnsGateway.AccountNames`), else the primary name (`DotnsReverseResolver.nameOf`).
 - `src/markdown.ts`: markdown-it with HTML escaped, images as empty slots the page fills (see Images), a link-scheme allowlist (http, https, mailto, in-article `#`), task lists, and heading ids.
 - `tools/sign-fixtures.ts`: signing. It is not part of the reader bundle.
 
@@ -102,7 +106,10 @@ The page sends it already wrapped. V1 fixtures still verify but are abandoned.
   verify with the reader's parser → `preimage.submit` → CID. The storage allowance is only requested
   (`resourceAllocation.request`, which always shows a popup) if a submit fails for lack of one.
 - **Reading** `#<cid>`: `preimage.lookup` through the User-Agent; the bytes must hash back to the id.
-  v2 author names come from `DotnsGateway.AccountNames` on Asset Hub.
+  v2 author names come from `DotnsGateway.AccountNames` on Asset Hub. An account without a username shows
+  its dotNS primary name instead (`mycoolname`, and `mycoolname.dot` in the signature card), read with a contract call to
+  `DotnsReverseResolver.nameOf` (`VITE_DOTNS_REVERSE_RESOLVER`). Authors set it with `dotns primary set <name>`.
+  Names are looked up when the article is read, so they follow later changes.
 - **Host calls** are all in `src/host/truapiBackend.ts`; `src/host/localBackend.ts` is the development stand-in.
 - **Images** (`src/images.ts` pure, `src/imageSlots.ts`, `src/publish/prepareImage.ts`): a published
   image is `![alt](ipfs://<cid>)`, the CID being the blake2b-256 of its bytes, so the article's signature
