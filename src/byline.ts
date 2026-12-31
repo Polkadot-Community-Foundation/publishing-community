@@ -130,13 +130,20 @@ export function formatDate(iso: string | null): string | null {
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
+/** The end of "This article was signed with …". A primary name is bought, so say what it proves: ownership. */
+function signerText(name: string, author: AuthorIdentity | null): (string | HTMLElement)[] {
+  if (author?.source === 'key') return ['the key ', h('b', '', name), '.'];
+  if (author?.source === 'primary') return ['the key of the account that owns ', h('b', '', author.fullName ?? name), '.'];
+  return [h('b', '', `${name}’s`), ' key.'];
+}
+
 /** The card's first paragraph: who signed. */
-function signedBy(name: string, keyOnly: boolean): HTMLElement {
+function signedBy(name: string, author: AuthorIdentity | null): HTMLElement {
   return h(
     'p',
     'card-lede',
     'This article was signed with ',
-    ...(keyOnly ? ['the key ', h('b', '', name), '.'] : [h('b', '', `${name}’s`), ' key.']),
+    ...signerText(name, author),
     ' Your browser checked the signature just now: the text hasn’t changed by a single character since it was signed.',
   );
 }
@@ -154,7 +161,7 @@ export function showAuthor(body: HTMLElement, author: AuthorIdentity): void {
   label.textContent = author.name;
   label.classList.remove('is-key');
   root.querySelector('.avatar-face')!.textContent = initials(author.name);
-  root.querySelector('.card-lede')!.replaceWith(signedBy(author.name, false));
+  root.querySelector('.card-lede')!.replaceWith(signedBy(author.name, author));
   if (author.source === 'placeholder') root.querySelector('.verify-card')!.append(h('p', 'card-note', PLACEHOLDER_NOTE));
 }
 
@@ -210,7 +217,7 @@ export function renderByline({ envelope, rawEnvelope, author, articleId, link, p
     'div',
     'verify-card',
     h('div', 'card-head', icon(CHECK, 'card-check'), h('strong', '', 'Verified author')),
-    signedBy(name, keyOnly),
+    signedBy(name, author),
     h(
       'dl',
       'card-details',
