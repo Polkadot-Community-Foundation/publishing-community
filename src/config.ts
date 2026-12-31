@@ -14,6 +14,8 @@ export interface AppConfig {
   shareBaseUrl: string;
   /** Optional Asset Hub genesis hash, used only if the host doesn't tell us (chain discovery). */
   assetHubGenesis: string;
+  /** dotNS reverse resolver contract on Asset Hub (0x address), for primary names. Empty = usernames only. */
+  reverseResolver: string;
   /** Optional People chain genesis hash, used only if the host doesn't tell us (chain discovery). */
   peopleGenesis: string;
   /** Optional Bulletin genesis hash, used only if the host doesn't tell us (chain discovery). */
@@ -38,6 +40,7 @@ export function parseConfig(env: Record<string, string | boolean | undefined>): 
     productId: str('VITE_PRODUCT_ID', 'publishing.paseo'),
     shareBaseUrl: str('VITE_SHARE_BASE_URL'),
     assetHubGenesis: str('VITE_ASSET_HUB_GENESIS'),
+    reverseResolver: str('VITE_DOTNS_REVERSE_RESOLVER'),
     peopleGenesis: str('VITE_PEOPLE_GENESIS'),
     bulletinGenesis: str('VITE_BULLETIN_GENESIS'),
     grugUrl: str('VITE_GRUG_URL'),

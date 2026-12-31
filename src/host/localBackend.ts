@@ -38,6 +38,7 @@ export async function createLocalBackend(): Promise<Backend> {
       const name = PLACEHOLDER_BY_KEY[pk.toLowerCase()];
       return ok(name ? { lite: name, full: null } : null);
     },
+    primaryNameOf: async () => ok(null),
     async sign(account, publicKeyHex, payload) {
       const key = keys[account];
       if (key.publicKeyHex !== publicKeyHex) return fail('failed', `Local ${account} key is ${key.publicKeyHex}, not ${publicKeyHex}`);

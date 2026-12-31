@@ -23,6 +23,8 @@ export interface Backend {
   ownerOf(username: string): Promise<Outcome<string>>;
   /** dotNS: the usernames of an account, or null if it has none. */
   namesOf(publicKeyHex: string): Promise<Outcome<AccountNames | null>>;
+  /** dotNS: the name an account owns and set as its primary name ("mycoolname.dot"), or null. */
+  primaryNameOf(publicKeyHex: string): Promise<Outcome<string | null>>;
   /** Sign exact bytes (already `<Bytes>`-wrapped) with one of the two accounts. Returns the signature, 0x hex. */
   sign(account: Account, publicKeyHex: string, payload: Uint8Array): Promise<Outcome<string>>;
   /** Store bytes on Bulletin. Returns the blake2b-256 key, 0x hex. */

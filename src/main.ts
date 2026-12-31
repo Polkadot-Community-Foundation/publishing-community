@@ -108,7 +108,12 @@ async function openArticle(id: string, anchor: string | null): Promise<void> {
     // The article never waits for the author's name: v2 names come from dotNS through the backend (dot.li,
     // or local placeholders in development), a chain read that takes seconds and has no time limit.
     // The byline starts with the signer's short key, and the name replaces it when it arrives.
-    void resolveAuthor(env.version, env.publicKey, async (pk) => (await getBackend()).namesOf(pk)).then(
+    void resolveAuthor(
+      env.version,
+      env.publicKey,
+      async (pk) => (await getBackend()).namesOf(pk),
+      async (pk) => (await getBackend()).primaryNameOf(pk),
+    ).then(
       (author) => showAuthor(body, author),
       (e) => console.warn('[publish:reader] author lookup failed', e), // the short key stays; the signature is still verified
     );

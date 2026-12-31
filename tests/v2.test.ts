@@ -4,12 +4,13 @@ import { u8aWrapBytes } from '@polkadot/util';
 import { cryptoWaitReady, sr25519Verify } from '@polkadot/util-crypto';
 import { blake2b } from '@noble/hashes/blake2.js';
 import { getPublicKey, secretFromSeed, sign } from '@scure/sr25519';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { cidFromHash, hashFromCid, looksLikeCid } from '../src/cid.ts';
 import { parseConfig, shareUrl } from '../src/config.ts';
-import { displayName, isLiteUsername, parseAccountNames } from '../src/dotns.ts';
+import { contractAddress, displayName, isLiteUsername, nameOfCallData, parseAccountNames, parsePrimaryName } from '../src/dotns.ts';
 import {
   bytesToHex,
+  hexToBytes,
   isWrapped,
   markdownHash,
   openEnvelope,
@@ -236,6 +237,41 @@ describe('dotNS helpers and v2 names', () => {
     expect((await resolveAuthor(2, pkHex, async () => ({ ok: true, value: null }))).source).toBe('key');
     await expect(resolveAuthor(2, pkHex, async () => ({ ok: false, problem: { kind: 'failed', detail: 'down' } }))).rejects.toThrow(/down/);
     await expect(resolveAuthor(2, pkHex)).rejects.toThrow(/needs dotNS/);
+  });
+
+  it('v2 author: a primary name only when there is no username; if that lookup fails, the short key', async () => {
+    const username = async () => ({ ok: true as const, value: { lite: 'alice.01', full: null } });
+    const noUsername = async () => ({ ok: true as const, value: null });
+    const primary = vi.fn(async () => ({ ok: true as const, value: 'mycoolname.dot' }));
+    expect(await resolveAuthor(2, pkHex, username, primary)).toEqual({ name: 'alice.01', source: 'dotns' });
+    expect(primary).not.toHaveBeenCalled();
+    expect(await resolveAuthor(2, pkHex, noUsername, primary)).toEqual({ name: 'mycoolname', source: 'primary', fullName: 'mycoolname.dot' });
+    expect((await resolveAuthor(2, pkHex, noUsername, async () => ({ ok: true, value: null }))).source).toBe('key');
+    expect((await resolveAuthor(2, pkHex, noUsername, async () => ({ ok: false, problem: { kind: 'failed', detail: 'down' } }))).source).toBe('key');
+  });
+
+  it('primary names: contract address and call data', () => {
+    // Alice's well-known key and the address pallet-revive maps it to.
+    const alice = hexToBytes('0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d', 32, 'publicKey');
+    const address = contractAddress(alice);
+    expect(bytesToHex(address)).toBe('0x9621dde636de098b43efb0fa9b61facfe328f99d');
+    expect(bytesToHex(nameOfCallData(address))).toBe('0xf5c57382' + '00'.repeat(12) + '9621dde636de098b43efb0fa9b61facfe328f99d');
+  });
+
+  it('primary names: reads real contract answers, rejects failed calls and bad data', () => {
+    const word = (n: number) => n.toString(16).padStart(64, '0');
+    const answer = (hex: string, flags = 0) => ({ result: { success: true, value: { flags, data: new Uint8Array(Buffer.from(hex, 'hex')) } } });
+    const text = (s: string) => answer(word(32) + word(s.length) + Buffer.from(s).toString('hex').padEnd(64, '0'));
+    // As returned on Paseo for the owner of dotns.paseo.
+    expect(parsePrimaryName(answer(`${word(32)}${word(11)}646f746e732e706173656f${'00'.repeat(21)}`))).toBe('dotns.paseo');
+    expect(parsePrimaryName(answer(word(32) + word(0)))).toBe(null);
+    expect(() => parsePrimaryName(text('mycoolname'))).toThrow(/invalid name/); // no ending
+    expect(() => parsePrimaryName(text('Alice .dot'))).toThrow(/invalid name/);
+    expect(() => parsePrimaryName(answer(word(32) + word(99)))).toThrow(/cut short/);
+    expect(() => parsePrimaryName(answer(''))).toThrow(/too short/);
+    expect(() => parsePrimaryName(answer(word(32) + word(0), 1))).toThrow(/reverted/);
+    expect(() => parsePrimaryName({ result: { success: false, value: {} } })).toThrow(/failed/);
+    expect(() => parsePrimaryName(undefined)).toThrow(/failed/);
   });
 });
 
