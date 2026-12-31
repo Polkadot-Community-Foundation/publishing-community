@@ -130,6 +130,13 @@ export function formatDate(iso: string | null): string | null {
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
+/** The end of "This article was signed with …". A primary name is bought, so say what it proves: ownership. */
+function signerText(name: string, author: AuthorIdentity | null): (string | HTMLElement)[] {
+  if (author?.source === 'key') return ['the key ', h('b', '', name), '.'];
+  if (author?.source === 'primary') return ['the key of the account that owns ', h('b', '', author.fullName ?? name), '.'];
+  return [h('b', '', `${name}’s`), ' key.'];
+}
+
 export function renderByline({ envelope, rawEnvelope, author, articleId, link, publishedAt, keep }: BylineInput): HTMLElement {
   const name = author?.name ?? 'Unknown author';
   // No identity: the byline shows the signer's short key, and the avatar has no initials.
@@ -186,7 +193,7 @@ export function renderByline({ envelope, rawEnvelope, author, articleId, link, p
       'p',
       'card-lede',
       'This article was signed with ',
-      ...(keyOnly ? ['the key ', h('b', '', name), '.'] : [h('b', '', `${name}’s`), ' key.']),
+      ...signerText(name, author),
       ' Your browser checked the signature just now: the text hasn’t changed by a single character since it was signed.',
     ),
     h(

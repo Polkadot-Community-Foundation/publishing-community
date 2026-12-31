@@ -14,7 +14,7 @@ import type { ResultAsync } from 'neverthrow';
 import { AccountId, Binary, createClient } from 'polkadot-api';
 import { CONFIG } from '../config.ts';
 import { trace } from '../debugLog.ts';
-import { parseAccountNames } from '../dotns.ts';
+import { contractAddress, nameOfCallData, parseAccountNames, parsePrimaryName } from '../dotns.ts';
 import { entryRetention, type EntryRetention } from '../retention.ts';
 import { bytesToHex, hexToBytes } from '../envelope.ts';
 import type { Backend } from './backend.ts';
@@ -148,6 +148,24 @@ export function createTruapiBackend(truApi: TruApi): Backend {
         return ok(parseAccountNames(raw));
       } catch (e) {
         trace('dotns', '✗ AccountNames', describe(e));
+        return fail('failed', describe(e));
+      }
+    },
+
+    // A read-only contract call: nothing is signed or paid, so any account can be the caller.
+    async primaryNameOf(publicKeyHex) {
+      if (!CONFIG.reverseResolver) return ok(null);
+      trace('dotns', `→ DotnsReverseResolver.nameOf(${publicKeyHex})`);
+      try {
+        const api = await assetHub();
+        const caller = AccountId().dec(new Uint8Array(32));
+        const data = nameOfCallData(contractAddress(hexToBytes(publicKeyHex, 32, 'publicKey')));
+        const raw: unknown = await api.apis.ReviveApi.call(caller, CONFIG.reverseResolver, 0n, undefined, undefined, data);
+        const name = parsePrimaryName(raw);
+        trace('dotns', '✓ nameOf', name);
+        return ok(name);
+      } catch (e) {
+        trace('dotns', '✗ nameOf', describe(e));
         return fail('failed', describe(e));
       }
     },

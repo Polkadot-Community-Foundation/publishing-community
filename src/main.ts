@@ -104,7 +104,12 @@ async function openArticle(id: string, anchor: string | null): Promise<void> {
     loader.step('author');
     try {
       // v2 names come from dotNS through the backend (dot.li, or local placeholders in development).
-      author = await resolveAuthor(env.version, env.publicKey, async (pk) => (await getBackend()).namesOf(pk));
+      author = await resolveAuthor(
+        env.version,
+        env.publicKey,
+        async (pk) => (await getBackend()).namesOf(pk),
+        async (pk) => (await getBackend()).primaryNameOf(pk),
+      );
     } catch (e) {
       console.warn('[publish:reader] author lookup failed', e); // show "Unknown author"; the signature is still verified
     }
